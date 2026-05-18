@@ -6,7 +6,7 @@
       <div class="form-row">
         <div class="form-group col-md-6">
           <label for="Equipo" class="col-form-label">Equipo</label>
-          <input name="Equipo" type="text" class="form-control" placeholder="Ingresar Equipo">
+          <input name="Equipo" type="text" class="form-control" placeholder="Ingresar Equipo" required>
         </div>
         <div class="form-group col-md-6">
           <label for="Usuario" class="col-form-label">Usuario</label>
@@ -26,7 +26,7 @@
         </div>
         <div class="form-group col-md-6">
           <label for="Id" class="col-form-label">Id</label>
-          <input name="Id" type="mail" class="form-control" placeholder="Ingresar Id">
+          <input name="Id" type="text" class="form-control" placeholder="Ingresar Id">
         </div>
         <div class="form-group col-md-6">
           <label for="Marca" class="col-form-label">Marca</label>
@@ -34,7 +34,7 @@
         </div>
         <div class="form-group col-md-6">
           <label for="Modelo" class="col-form-label">Modelo</label>
-          <input name="Modelo" type="mail" class="form-control" placeholder="Ingresar Modelo">
+          <input name="Modelo" type="text" class="form-control" placeholder="Ingresar Modelo">
         </div>
         <div class="form-group col-md-6">
           <label for="Nserie" class="col-form-label">Numero de serie</label>
@@ -42,19 +42,29 @@
         </div>
         <div class="form-group col-md-6">
           <label for="Alcance" class="col-form-label">Alcance</label>
-          <input name="Alcance" type="mail" class="form-control" placeholder="Ingresar Alcance">
+          <input name="Alcance" type="text" class="form-control" placeholder="Ingresar Alcance">
         </div>
         <div class="form-group col-md-6">
-          <label for="InfCalibracion" class="col-form-label">Liga SharePoint</label>
+          <label for="ServicioTipo" class="col-form-label">Servicio Ext/Int</label>
+          <select name="ServicioTipo" class="form-control">
+            <option value="Interno">Interno</option>
+            <option value="Externo">Externo</option>
+          </select>
+        </div>
+        <div class="form-group col-md-6">
+          <label for="InfCalibracion" class="col-form-label">Informe de Verificación</label>
           <input name="InfCalibracion" type="url" class="form-control" placeholder="https://ejemplo.sharepoint.com/..."
-            pattern="https?://.+" title="Debe ser una URL válida (ej: https://...)" required>
+            pattern="https?://.+" title="Debe ser una URL válida (ej: https://...)">
+        </div>
+        <div class="form-group col-md-6">
+          <label for="InfCalibracionExt" class="col-form-label">Informe de Calibración</label>
+          <input name="InfCalibracionExt" type="url" class="form-control" placeholder="https://ejemplo.sharepoint.com/..."
+            pattern="https?://.+" title="Debe ser una URL válida (ej: https://...)">
         </div>
         <div class="form-group col-md-6">
           <label for="PeriodoCalibracion" class="col-form-label">Periodo de Calibracion (Meses)</label>
           <input name="PeriodoCalibracion" type="number" class="form-control"
             placeholder="Ingresar Periodo de Calibracion (Meses)">
-        </div>
-        <div class="form-group col-md-6">
         </div>
 
         <div class="form-group col-md-12">

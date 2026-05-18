@@ -8,7 +8,25 @@ require '../assets/vendor/phpmailer/src/PHPMailer.php';
 require '../assets/vendor/phpmailer/src/SMTP.php';
 
 // ================== CARGA SEGURA DE CONFIGURACIÓN ==================
-$config = require __DIR__ . '/../../config/labcel.php';
+$config_paths = [
+    __DIR__ . '/../../config/labcel.php',
+    __DIR__ . '/../config/labcel.php',
+    __DIR__ . '/config/labcel.php',
+    'C:/config/labcel.php',
+    'C:/Users/adhernandez-ext/Documents/config/labcel.php'
+];
+
+$config = null;
+foreach ($config_paths as $path) {
+    if (file_exists($path)) {
+        $config = require $path;
+        break;
+    }
+}
+
+if (!$config) {
+    throw new Exception("No se encontró el archivo de configuración 'labcel.php' para las credenciales SMTP de correo.");
+}
 // ==================================================================
 
 // Crear cuerpo del mensaje con diseño moderno para actualización

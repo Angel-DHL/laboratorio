@@ -14,6 +14,8 @@ $modelo = $_POST['Modelo'];
 $nserie = $_POST['Nserie'];
 $alcance = $_POST['Alcance'];
 $infCalibracion = $_POST['InfCalibracion'];
+$infCalibracionExt = isset($_POST['InfCalibracionExt']) ? $_POST['InfCalibracionExt'] : '';
+$servicioTipo = isset($_POST['ServicioTipo']) ? $_POST['ServicioTipo'] : '';
 $periodoCalibracion = $_POST['PeriodoCalibracion'];
 $IdRegistro = $_POST['IdRegistro']; // Este es el ID real, clave primaria
 $BajaLogica = $_POST['BajaLogica'];
@@ -33,6 +35,8 @@ $sql = "UPDATE OperCalibraciones SET
     Nserie = ?, 
     Alcance = ?, 
     InfCalibracion = ?, 
+    InfCalibracionExt = ?,
+    ServicioTipo = ?,
     PeriodoCalibracion = ?, 
     FechaUltimaMod = ?,
     BajaLogica = ?
@@ -51,26 +55,34 @@ $stmt = sqlsrv_prepare($con, $sql, [
     &$nserie,
     &$alcance,
     &$infCalibracion,
+    &$infCalibracionExt,
+    &$servicioTipo,
     &$periodoCalibracion,
     &$fechaUltimaMod,
     &$BajaLogica,
     &$IdRegistro
 ]);
 
-// Verificar errores
+// Verificar errores de ejecución en la base de datos
 if (sqlsrv_execute($stmt)) {
-    // Incluir el envío de correo (las variables ya están disponibles)
-    include 'mto-upd-mail-calibracion.php';
-
-} else {
-    if (sqlsrv_execute($stmt)) {
+    try {
+        // Intentar incluir y enviar la notificación de correo
+        if (file_exists('mto-upd-mail-calibracion.php')) {
+            include 'mto-upd-mail-calibracion.php';
+        } else {
+            throw new Exception("El archivo de notificación de correo 'mto-upd-mail-calibracion.php' no existe.");
+        }
+    } catch (Throwable $e) {
+        // Si el envío de correo falla por cualquier motivo (SMTP, configuración, etc.),
+        // el registro ya se guardó con éxito en la base de datos. Informamos al usuario y regresamos de forma segura.
         echo "<script>
-                alert('verificación actualizada correctamente.');
+                alert('Verificación actualizada correctamente (Nota: No se pudo enviar el correo de notificación).');
                 window.history.back();
               </script>";
         exit();
-    } else {
-        die(print_r(sqlsrv_errors(), true));
     }
+} else {
+    // Si la actualización falla en la BD, imprimimos los errores de SQL Server
+    die(print_r(sqlsrv_errors(), true));
 }
 ?>

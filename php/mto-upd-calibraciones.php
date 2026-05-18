@@ -20,6 +20,8 @@ $Modelo = $row['Modelo'];
 $Nserie = $row['Nserie'];
 $Alcance = $row['Alcance'];
 $InfCalibracion = $row['InfCalibracion'];
+$InfCalibracionExt = isset($row['InfCalibracionExt']) ? $row['InfCalibracionExt'] : '';
+$ServicioTipo = isset($row['ServicioTipo']) ? $row['ServicioTipo'] : '';
 $PeriodoCalibracion = $row['PeriodoCalibracion'];
 $IdRegistro = $row['IdRegistro'];
 $pdt = $row['IdRegistro'];
@@ -77,8 +79,20 @@ $BajaLogica = $row['BajaLogica'];
                     <input name="Alcance" type="text" class="form-control" placeholder="Ingresar Alcance" value="<?php print($Alcance); ?>">
                 </div>
                 <div class="form-group col-md-6">
-                    <label for="InfCalibracion" class="col-form-label">Liga SharePoint</label>
-                    <input name="InfCalibracion" type="url" class="form-control" id="InfCalibracion" placeholder="https://miempresa.sharepoint.com/..." pattern="https?://.+" title="Ingresa una URL válida (debe comenzar con http:// o https://)" value="<?php echo htmlspecialchars($InfCalibracion ?? ''); ?>" required >
+                    <label for="ServicioTipo" class="col-form-label">Servicio Ext/Int</label>
+                    <select name="ServicioTipo" class="form-control">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Interno" <?php echo ($ServicioTipo === 'Interno') ? 'selected' : ''; ?>>Interno</option>
+                        <option value="Externo" <?php echo ($ServicioTipo === 'Externo') ? 'selected' : ''; ?>>Externo</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="InfCalibracion" class="col-form-label">Informe de Verificación</label>
+                    <input name="InfCalibracion" type="url" class="form-control" id="InfCalibracion" placeholder="https://miempresa.sharepoint.com/..." pattern="https?://.+" title="Ingresa una URL válida (debe comenzar con http:// o https://)" value="<?php echo htmlspecialchars($InfCalibracion ?? ''); ?>" >
+                </div>
+                <div class="form-group col-md-6">
+                    <label for="InfCalibracionExt" class="col-form-label">Informe de Calibración</label>
+                    <input name="InfCalibracionExt" type="url" class="form-control" id="InfCalibracionExt" placeholder="https://miempresa.sharepoint.com/..." pattern="https?://.+" title="Ingresa una URL válida (debe comenzar con http:// o https://)" value="<?php echo htmlspecialchars($InfCalibracionExt ?? ''); ?>" >
                 </div>
                 <div class="form-group col-md-6">
                     <label for="PeriodoCalibracion" class="col-form-label">Periodo de Calibracion (Meses)</label>

@@ -13,15 +13,17 @@ $marca = $_POST['Marca'];
 $modelo = $_POST['Modelo'];
 $nserie = $_POST['Nserie'];
 $alcance = $_POST['Alcance'];
+$servicioTipo = isset($_POST['ServicioTipo']) ? $_POST['ServicioTipo'] : 'Interno';
 $infCalibracion = $_POST['InfCalibracion'];
+$infCalibracionExt = isset($_POST['InfCalibracionExt']) ? $_POST['InfCalibracionExt'] : '';
 $periodoCalibracion = $_POST['PeriodoCalibracion'];
 $BajaLogica = 0;
 
 // Preparar la consulta SQL
 $sql = "INSERT INTO OperCalibraciones (
     Equipo, Usuario, CorreoUsuario, CorreoCC, Ubicacion, Clave,
-    Marca, Modelo, Nserie, Alcance, InfCalibracion, PeriodoCalibracion, BajaLogica
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    Marca, Modelo, Nserie, Alcance, ServicioTipo, InfCalibracion, InfCalibracionExt, PeriodoCalibracion, BajaLogica
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 $stmt = sqlsrv_prepare($con, $sql, [
     &$equipo,
@@ -34,7 +36,9 @@ $stmt = sqlsrv_prepare($con, $sql, [
     &$modelo,
     &$nserie,
     &$alcance,
+    &$servicioTipo,
     &$infCalibracion,
+    &$infCalibracionExt,
     &$periodoCalibracion,
     &$BajaLogica
 ]);
