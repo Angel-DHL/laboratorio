@@ -256,6 +256,32 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
     max-height: 400px;
     overflow-y: auto;
   }
+
+  /* ========== PROGRESS BAR ========== */
+  .progress-bar-container {
+    position: relative;
+    background: #e9ecef;
+    border-radius: 8px;
+    height: 24px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-bar-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+  }
   </style>
 </head>
 
@@ -396,6 +422,63 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
         </div>
       </div>
     </div>
+
+    <!-- NUEVO: Estatus de Verificaciones por Ubicación -->
+    <div class="row mt-4">
+      <div class="col-md-12 mb-4">
+        <div class="card">
+          <h5 class="card-header"><i class="fas fa-calendar-alt"></i> Estatus de Verificaciones por Ubicación</h5>
+          <div class="card-body" style="padding: 15px;">
+            <div style="overflow-x: auto;">
+              <table id="proximasVerifTableDash" class="display nowrap" style="width:100%">
+                <thead>
+                  <tr>
+                    <th>Ubicación</th>
+                    <th>Total Equipos</th>
+                    <th>% Verificados</th>
+                    <th>% En Alerta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php foreach ($data_estadistica_ubicaciones as $ubic): 
+                    $total = $ubic['total_equipos'];
+                    $calibrados = $ubic['calibrados'];
+                    $en_alerta = $ubic['en_alerta'];
+                    $porcentaje_calibrados = $total > 0 ? round(($calibrados / $total) * 100, 1) : 0;
+                    $porcentaje_alerta = $total > 0 ? round(($en_alerta / $total) * 100, 1) : 0;
+                  ?>
+                  <tr>
+                    <td><?= htmlspecialchars($ubic['Ubicacion']) ?></td>
+                    <td class="text-center"><?= $total ?></td>
+
+                    <!-- Porcentaje Calibrados -->
+                    <td>
+                      <div class="progress-bar-container">
+                        <div class="progress-bar-fill" style="width: <?= $porcentaje_calibrados ?>%; background-color: #28a745;"></div>
+                        <div class="progress-bar-text" style="color: <?= $porcentaje_calibrados > 50 ? '#fff' : '#000' ?>;">
+                          <?= $porcentaje_calibrados ?>%
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Porcentaje En Alerta -->
+                    <td>
+                      <div class="progress-bar-container">
+                        <div class="progress-bar-fill" style="width: <?= $porcentaje_alerta ?>%; background-color: #dc3545;"></div>
+                        <div class="progress-bar-text" style="color: <?= $porcentaje_alerta > 50 ? '#fff' : '#000' ?>;">
+                          <?= $porcentaje_alerta ?>%
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Sección de Próximas Verificaciones movida a la pestaña de Equipos Activos -->
@@ -470,6 +553,31 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
             display: false
           }
         }
+      }
+    });
+
+    // Inicializar DataTable para Estatus de Verificaciones por Ubicación en el Dashboard
+    $(document).ready(function() {
+      if ($.fn.DataTable) {
+        $('#proximasVerifTableDash').DataTable({
+          language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json',
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            infoEmpty: "Mostrando 0 a 0 de 0 registros",
+            paginate: {
+              first: "Primero",
+              last: "Último",
+              next: "Siguiente",
+              previous: "Anterior"
+            }
+          },
+          pageLength: 10,
+          lengthMenu: [5, 10, 25, 50],
+          ordering: true,
+          responsive: true
+        });
       }
     });
     </script>
