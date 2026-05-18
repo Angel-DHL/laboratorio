@@ -82,7 +82,7 @@
                     <?php include '../php/rp-dash-pt1.php'; ?>
                   </div>
                   <div class="tab-pane fade" id="card-pill-3" role="tabpanel" aria-labelledby="card-tab-3">
-                    <iframe src="http://gestweb/laboratorio/php/mto-dash-calb.php" width="100%" height="2200"
+                    <iframe src="../php/mto-dash-calb.php" width="100%" height="2200"
                       style="border: none;">
                     </iframe>
 

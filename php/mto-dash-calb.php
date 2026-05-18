@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 include '../include/sqlsrv-debug.php';
 
 // Verificar conexión
@@ -168,7 +168,12 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
     $data_estadistica_ubicaciones[] = $fila_est;
 }
 
-
+// ========== NUEVO: Consulta para Listado de Equipos Activos en Dashboard ==========
+$sql_equipos_dash = "SELECT * FROM [dbo].[OperCalibraciones] where BajaLogica = '0' order by IdRegistro asc";
+$result_equipos_dash = sqlsrv_query($con, $sql_equipos_dash);
+if ($result_equipos_dash === false) {
+    die("Error en consulta de equipos activos: " . print_r(sqlsrv_errors(), true));
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -281,6 +286,103 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
     align-items: center;
     justify-content: center;
     font-weight: bold;
+  }
+
+  /* ========== UNIFIED DATATABLES STYLES (PREVENTS MISALIGNMENT) ========== */
+  table.dataTable,
+  .dataTables_scrollHeadInner table.dataTable {
+    width: 100% !important;
+    margin-top: 15px !important;
+    border-collapse: collapse !important;
+  }
+
+  /* Target both original headers and cloned visible headers */
+  table.dataTable thead th,
+  .dataTables_scrollHeadInner table.dataTable thead th,
+  .dataTables_scrollHeadInner table thead th {
+    color: white !important;
+    background-color: #2c3e50 !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    padding: 12px 10px !important;
+    border: 1px solid #2c3e50 !important;
+    white-space: nowrap !important;
+    font-size: 0.85rem !important;
+    vertical-align: middle !important;
+  }
+
+  /* Target table data cells */
+  table.dataTable tbody td {
+    padding: 10px 8px !important;
+    border: 1px solid #ddd !important;
+    vertical-align: middle !important;
+    font-size: 0.85rem !important;
+  }
+
+  table.dataTable tr:nth-child(even) {
+    background-color: #f8f9fa !important;
+  }
+
+  table.dataTable tr:hover {
+    background-color: #e9ecef !important;
+  }
+
+  /* ========== SELECTED LOCATION FILTER EFFECT ========== */
+  #proximasVerifTableDash tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+  }
+  
+  #proximasVerifTableDash tbody tr:hover {
+    background-color: rgba(52, 152, 219, 0.08) !important;
+  }
+  
+  #proximasVerifTableDash tbody tr.selected-location {
+    background-color: #ebf5fb !important;
+    border-left: 4px solid #3498db !important;
+  }
+  
+  #proximasVerifTableDash tbody tr.selected-location td {
+    font-weight: bold !important;
+    color: #2c3e50 !important;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+  }
+
+  .badge-success {
+    background-color: #28a745;
+  }
+
+  .badge-warning {
+    background-color: #ffc107;
+    color: #212529;
+  }
+
+  .badge-danger {
+    background-color: #dc3545;
+  }
+
+  .badge-secondary {
+    background-color: #6c757d;
+  }
+
+  .badge-info {
+    background-color: #17a2b8;
+  }
+
+  .nowrap {
+    white-space: nowrap;
   }
   </style>
 </head>
@@ -479,6 +581,142 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
         </div>
       </div>
     </div>
+
+    <!-- NUEVO: Listado de Verificaciones | Equipos activos (Sin columna Opciones) -->
+    <div class="row mt-4">
+      <div class="col-md-12 mb-4">
+        <div class="card">
+          <h5 class="card-header"><i class="fa-solid fa-compass-drafting"></i> Listado de Verificaciones | Equipos activos</h5>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table id="calibracionesTableDash" class="display nowrap" style="width:100%">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Equipo</th>
+                    <th>Usuario</th>
+                    <th>Ubicación</th>
+                    <th>ID</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Num Serie</th>
+                    <th>Alcance</th>
+                    <th>Servicio Ext/Int</th>
+                    <th>Informe de Verificación</th>
+                    <th>Informe de Calibración</th>
+                    <th>Periodo verificación</th>
+                    <th>Fecha de verificación</th>
+                    <th>Estatus</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <?php while ($row = sqlsrv_fetch_array($result_equipos_dash, SQLSRV_FETCH_ASSOC)): ?>
+                  <?php
+                    // Manejo de fechas y estados
+                    $fechaHoy = new DateTime();
+                    $estadoBadge = '';
+                    $estadoText = '';
+                    
+                    if (isset($row['FechaUltimaMod']) && !empty($row['FechaUltimaMod'])) {
+                        try {
+                            $fechaCalibracion = $row['FechaUltimaMod'] instanceof DateTime 
+                                ? clone $row['FechaUltimaMod'] 
+                                : new DateTime($row['FechaUltimaMod']);
+                            
+                            $periodo = is_numeric($row['PeriodoCalibracion']) ? (int)$row['PeriodoCalibracion'] : 0;
+                            $fechaVencimiento = clone $fechaCalibracion;
+                            $fechaVencimiento->modify("+$periodo months");
+                            
+                            $fechaAdvertencia = clone $fechaVencimiento;
+                            $fechaAdvertencia->modify("-7 days");
+                            
+                            if ($fechaHoy > $fechaVencimiento) {
+                                $estadoBadge = 'badge-danger';
+                                $estadoText = '<i class="fa-solid fa-triangle-exclamation"></i> Vencido';
+                            } elseif ($fechaHoy >= $fechaAdvertencia && $fechaHoy <= $fechaVencimiento) {
+                                $estadoBadge = 'badge-warning';
+                                $estadoText = '<i class="fa-solid fa-bell"></i> Por vencer';
+                            } else {
+                                $estadoBadge = 'badge-success';
+                                $estadoText = '<i class="fa-regular fa-circle-check"></i> Vigente';
+                            }
+                        } catch (Exception $e) {
+                            $estadoBadge = 'badge-secondary';
+                            $estadoText = '<i class="fa-solid fa-question"></i> Fecha inválida';
+                        }
+                    } else {
+                        $estadoBadge = 'badge-secondary';
+                        $estadoText = '<i class="fa-solid fa-question"></i> Sin fecha';
+                    }
+                    
+                    // Formatear fecha
+                    $fechaFormateada = '';
+                    if (isset($row['FechaUltimaMod'])) {
+                        if ($row['FechaUltimaMod'] instanceof DateTime) {
+                            $fechaFormateada = $row['FechaUltimaMod']->format('d/m/Y');
+                        } else {
+                            $fecha = date_create($row['FechaUltimaMod']);
+                            $fechaFormateada = $fecha ? $fecha->format('d/m/y H:i a') : $row['FechaUltimaMod'];
+                        }
+                    } else {
+                        $fechaFormateada = 'N/A';
+                    }
+
+                    // Servicio Ext/Int
+                    $servicioTipo = isset($row['ServicioTipo']) ? $row['ServicioTipo'] : '';
+                    $servicioBadge = '';
+                    if ($servicioTipo === 'Externo') {
+                        $servicioBadge = '<span class="badge badge-info">Externo</span>';
+                    } elseif ($servicioTipo === 'Interno') {
+                        $servicioBadge = '<span class="badge badge-secondary">Interno</span>';
+                    } else {
+                        $servicioBadge = '<span class="badge badge-secondary">Interno</span>';
+                    }
+
+                    // Informe de Calibración
+                    $infCalibracionExt = isset($row['InfCalibracionExt']) ? $row['InfCalibracionExt'] : '';
+                  ?>
+                  <tr>
+                    <td><?= $row['IdRegistro'] ?></td>
+                    <td><?= htmlspecialchars($row['Equipo']) ?></td>
+                    <td><?= htmlspecialchars($row['Usuario']) ?></td>
+                    <td><?= htmlspecialchars($row['Ubicacion']) ?></td>
+                    <td><?= htmlspecialchars($row['Clave']) ?></td>
+                    <td><?= htmlspecialchars($row['Marca']) ?></td>
+                    <td><?= htmlspecialchars($row['Modelo']) ?></td>
+                    <td><?= htmlspecialchars($row['Nserie']) ?></td>
+                    <td><?= htmlspecialchars($row['Alcance']) ?></td>
+                    <td class="text-center"><?= $servicioBadge ?></td>
+                    <td>
+                      <?php if(!empty($row['InfCalibracion'])): ?>
+                      <a href="<?= htmlspecialchars($row['InfCalibracion']) ?>" target="_blank">
+                        <i class="fa-solid fa-paperclip"></i> Ver archivo
+                      </a>
+                      <?php else: ?>
+                      <span class="text-muted">N/A</span>
+                      <?php endif; ?>
+                    </td>
+                    <td>
+                      <?php if(!empty($infCalibracionExt)): ?>
+                      <a href="<?= htmlspecialchars($infCalibracionExt) ?>" target="_blank">
+                        <i class="fa-solid fa-paperclip"></i> Ver archivo
+                      </a>
+                      <?php else: ?>
+                      <span class="text-muted">N/A</span>
+                      <?php endif; ?>
+                    </td>
+                    <td><?= htmlspecialchars($row['PeriodoCalibracion']) ?> Meses</td>
+                    <td><?= $fechaFormateada ?></td>
+                    <td><span class="badge <?= $estadoBadge ?>"><?= $estadoText ?></span></td>
+                  </tr>
+                  <?php endwhile; ?>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Sección de Próximas Verificaciones movida a la pestaña de Equipos Activos -->
@@ -555,31 +793,6 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
         }
       }
     });
-
-    // Inicializar DataTable para Estatus de Verificaciones por Ubicación en el Dashboard
-    $(document).ready(function() {
-      if ($.fn.DataTable) {
-        $('#proximasVerifTableDash').DataTable({
-          language: {
-            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json',
-            search: "Buscar:",
-            lengthMenu: "Mostrar _MENU_ registros",
-            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-            infoEmpty: "Mostrando 0 a 0 de 0 registros",
-            paginate: {
-              first: "Primero",
-              last: "Último",
-              next: "Siguiente",
-              previous: "Anterior"
-            }
-          },
-          pageLength: 10,
-          lengthMenu: [5, 10, 25, 50],
-          ordering: true,
-          responsive: true
-        });
-      }
-    });
     </script>
 </body>
 
@@ -623,4 +836,101 @@ while ($fila_est = sqlsrv_fetch_array($res_estadistica_ubicaciones, SQLSRV_FETCH
 <script src="https://cdn.datatables.net/select/1.2.7/js/dataTables.select.min.js"></script>
 <script src="https://cdn.datatables.net/fixedheader/3.1.5/js/dataTables.fixedHeader.min.js"></script>
 
+  <script>
+    // Inicializar DataTables para el Dashboard
+    $(document).ready(function() {
+      if ($.fn.DataTable) {
+        // 1. Tabla de Estatus por Ubicación
+        var tableProximasDash = $('#proximasVerifTableDash').DataTable({
+          language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json',
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            infoEmpty: "Mostrando 0 a 0 de 0 registros",
+            paginate: {
+              first: "Primero",
+              last: "Último",
+              next: "Siguiente",
+              previous: "Anterior"
+            }
+          },
+          pageLength: 10,
+          lengthMenu: [5, 10, 25, 50],
+          ordering: true,
+          responsive: true
+        });
+
+        // 2. Tabla Detallada de Equipos Activos en el Dashboard (Replicada sin Opciones)
+        var tableCalibDash = $('#calibracionesTableDash').DataTable({
+          dom: '<"top"fl>rt<"bottom"ip>',
+          language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json',
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            infoEmpty: "Mostrando 0 a 0 de 0 registros",
+            infoFiltered: "(filtrado de _MAX_ registros totales)",
+            paginate: {
+              first: "Primero",
+              last: "Último",
+              next: "Siguiente",
+              previous: "Anterior"
+            }
+          },
+          lengthChange: true,
+          pageLength: 25,
+          lengthMenu: [10, 25, 50, 100],
+          scrollX: true,
+          autoWidth: false,
+          columnDefs: [
+            { width: '30px',  targets: 0 },
+            { width: '120px', targets: 1 },
+            { width: '100px', targets: 2 },
+            { width: '110px', targets: 3 },
+            { width: '80px',  targets: 4 },
+            { width: '80px',  targets: 5 },
+            { width: '80px',  targets: 6 },
+            { width: '80px',  targets: 7 },
+            { width: '70px',  targets: 8 },
+            { width: '90px',  targets: 9 },
+            { width: '110px', targets: 10 },
+            { width: '110px', targets: 11 },
+            { width: '80px',  targets: 12 },
+            { width: '90px',  targets: 13 },
+            { width: '80px',  targets: 14 }
+          ],
+          initComplete: function() {
+            var api = this.api();
+            setTimeout(function() {
+              api.columns.adjust().draw();
+            }, 200);
+          }
+        });
+
+        // 3. Filtrado interactivo por ubicación
+        $('#proximasVerifTableDash tbody').on('click', 'tr', function() {
+          var locationName = $(this).find('td').first().text().trim();
+          if (!locationName) return;
+          
+          if ($(this).hasClass('selected-location')) {
+            $(this).removeClass('selected-location');
+            tableCalibDash.column(3).search('').draw();
+          } else {
+            $('#proximasVerifTableDash tbody tr').removeClass('selected-location');
+            $(this).addClass('selected-location');
+            var escapedLocation = locationName.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+            tableCalibDash.column(3).search('^' + escapedLocation + '$', true, false).draw();
+          }
+        });
+      }
+    });
+
+    // Ajustar columnas de DataTables al cambiar el tamaño de ventana
+    window.addEventListener('resize', function() {
+      if (window.jQuery && jQuery.fn.dataTable) {
+        jQuery.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+      }
+    });
+  </script>
 </html>
